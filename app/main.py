@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from app.routers import health
 
 
-app = FastAPI()
+app = FastAPI(title="Music API")
 
 
 app.include_router(health.router)
