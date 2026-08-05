@@ -9,6 +9,11 @@ from app.routers import music
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Music API")
+@app.get("/")
+def hello():
+    return {
+        "message": "Hello World"
+    }
 
 app.include_router(health.router)
 app.include_router(music.router)
