@@ -1,77 +1,85 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models.music import Music
 from app.schemas.music import MusicCreate
 router = APIRouter()
-music_list = [
-    {
-        "id": 1,
-        "title": "Lemon",
-        "artist": "Kenshi Yonezu",
-        "genre": "J-Pop"
-    },
-    {
-        "id": 2,
-        "title": "Pretender",
-        "artist": "Official HIGE DANDism",
-        "genre": "J-Pop"
-    }
-
-]
 
 @router.get("/api/music")
-def get_music():
-    return music_list
+def get_music(db: Session = Depends(get_db)):
+    return db.query(Music).all()
 
 @router.get("/api/music/{music_id}")
-def get_music_by_id(music_id: int):
-    for music in music_list:
-        if music["id"] == music_id:
-            return music
-        
+def get_music_by_id(
+    music_id: int,
+    db: Session = Depends(get_db)
+):
+    music = db.query(Music).filter(Music.id == music_id).first()
+
+    if music:
+        return music
+
     return {
         "message": "Music not found"
     }
-
 @router.post("/api/music")
-def create_music(music: MusicCreate):
+def create_music(
+    music: MusicCreate,
+    db: Session = Depends(get_db)
+):
 
-    new_music = {
-        "id": len(music_list) + 1,
-        "title": music.title,
-        "artist": music.artist,
-        "genre": music.genre
-    }
+    new_music = Music(
+        title = music.title,
+        artist = music.artist,
+        genre = music.genre
+    )
 
-    music_list.append(new_music)
+    db.add(new_music)
+    db.commit()
+    db.refresh(new_music)
 
     return new_music
 
 @router.delete("/api/music/{music_id}")
-def delete_music(music_id: int):
+def delete_music(
+    music_id: int,
+    db: Session = Depends(get_db)
+):
 
-    for music in music_list:
-        if music["id"] == music_id:
-            music_list.remove(music)
+    music = db.query(Music).filter(Music.id == music_id).first()
 
-            return {
-                "message": "Delete successfully"
-            }
+    if music is None:
+        return {
+            "message": "Music not found"
+        }
+
+    db.delete(music)
+    db.commit()
 
     return {
-        "message": "Music not found"
+        "message": "Delete successfully"
     }
 
 @router.put("/api/music/{music_id}")
-def update_music(music_id: int, music: MusicCreate):
+def update_music(
+    music_id: int,
+    music: MusicCreate,
+    db: Session = Depends(get_db)
+):
 
-    for item in music_list:
-        if item["id"] == music_id:
+    update_music = db.query(Music).filter(Music.id == music_id).first()
 
-            item["title"] = music.title
-            item["artist"] = music.artist
-            item["genre"] = music.genre
+    if update_music is None:
+        return {
+            "message": "Music not found"
+        }
 
-            return item
+    update_music.title = music.title
+    update_music.artist = music.artist
+    update_music.genre = music.genre
 
-    return {
-        "message": "Music not found"
-    }
+    db.commit()
+    db.refresh(update_music)
+
+    return update_music
