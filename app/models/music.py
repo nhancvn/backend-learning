@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy.orm import relationship
 
 from app.database import Base
 
@@ -10,3 +11,8 @@ class Music(Base):
     title = Column(String, nullable=False)
     artist = Column(String, nullable=False)
     genre = Column(String, nullable=False)
+    summary = Column(String, nullable=True)
+
+    author_id = Column(Integer, ForeignKey("author.id"))
+
+    author = relationship("Author", back_populates="music")
