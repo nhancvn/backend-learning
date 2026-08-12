@@ -1,28 +1,17 @@
 from fastapi import FastAPI
 
-from app.database import Base, engine
-from app.models.music import Music
-
-from app.routers import health
-from app.routers import music
-
-from app.routers import author
-
 from app.admin import setup_admin
+from app.core.config import get_settings
+from app.db.database import Base
+from app.db.session import engine
 
+settings = get_settings()
+app = FastAPI(title=settings.app_title)
 
 Base.metadata.create_all(bind=engine)
+setup_admin(app, engine)
 
-app = FastAPI(title="Music API")
-
-setup_admin(app)
 
 @app.get("/")
-def hello():
-    return {
-        "message": "Hello World"
-    }
-
-app.include_router(health.router)
-app.include_router(music.router)
-app.include_router(author.router)
+def root() -> dict[str, str]:
+    return {"message": "Hello World"}

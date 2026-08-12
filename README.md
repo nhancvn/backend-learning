@@ -1,19 +1,14 @@
-# backend-learning
-Backend Internship Practice
-## Project Overview
+# Books API — Sample
 
-This project is a backend learning project using FastAPI.
+Copy toàn bộ nội dung folder này vào nhánh `week2/fastapi-crud-validation`, rồi:
 
-## API
+```bash
+python -m venv venv
+# activate venv
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
 
-### Health Check
-
-GET /api/health
-
-Response:
-
-```json
-{
-  "status": "OK",
-  "message": "Backend is running"
-}
+- http://127.0.0.1:8000/
+- http://127.0.0.1:8000/admin
+- http://127.0.0.1:8000/docs
