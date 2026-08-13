@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 
-from app.api.routers import author
-
+from app.api.routers import author, books
 
 app = FastAPI(title="FastAPI Week 2")
 
@@ -14,3 +13,4 @@ def root():
 
 
 app.include_router(author.router)
+app.include_router(books.router)
